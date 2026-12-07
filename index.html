@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER // AI — Нейросетевая инфраструктура нового поколения</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter и JetBrains Mono для технических элементов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        void: '#070410',
+                        indigoDark: '#0D081D',
+                        purpleCore: '#7C3AED',
+                        amethyst: '#A855F7',
+                        lavender: '#C084FC',
+                        fuchsiaGlow: '#EC4899',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые стили и кастомный скроллбар */
+        body {
+            background-color: #070410;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            selection-background-color: #7C3AED;
+        }
+
+        ::selection {
+            background: rgba(168, 85, 247, 0.4);
+            color: #ffffff;
+        }
+
+        /* Кастомный скроллбар в фиолетовых тонах */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070410;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #7C3AED, #EC4899);
+            border-radius: 4px;
+        }
+
+        /* Glassmorphism карточки с динамической подсветкой границ */
+        .glass-card {
+            position: relative;
+            background: rgba(16, 11, 34, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(192, 132, 252, 0.14);
+            transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(192, 132, 252, 0.45),
+                rgba(236, 72, 153, 0.15) 40%,
+                transparent 80%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 20px 50px -15px rgba(124, 58, 237, 0.28);
+        }
+
+        /* Радиальное свечение за курсором */
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 650px;
+            height: 650px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(124, 58, 237, 0.18) 0%,
+                rgba(236, 72, 153, 0.08) 35%,
+                rgba(7, 4, 16, 0) 70%
+            );
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Неоновые кнопки */
+        .btn-neon {
+            background: linear-gradient(135deg, #7C3AED 0%, #A855F7 50%, #EC4899 100%);
+            background-size: 200% auto;
+            box-shadow: 0 0 25px rgba(124, 58, 237, 0.45);
+            transition: all 0.35s ease;
+        }
+
+        .btn-neon:hover {
+            background-position: right center;
+            box-shadow: 0 0 38px rgba(236, 72, 153, 0.65);
+            transform: translateY(-2px);
+        }
+
+        /* Градиентный текст */
+        .text-gradient {
+            background: linear-gradient(135deg, #FFFFFF 15%, #C084FC 55%, #EC4899 95%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Тонкая сетка на фоне */
+        .cyber-grid {
+            background-image: 
+                linear-gradient(to right, rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+    </style>
+</head>
+<body class="antialiased relative min-h-screen cyber-grid">
+
+    <!-- Интерактивный HTML5 Canvas с нейронной сетью -->
+    <canvas id="neural-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Интерактивное неоновое свечение, следующее за курсором -->
+    <div id="cursor-glow" class="hidden md:block"></div>
+
+    <!-- Декоративные фоновые сферы -->
+    <div class="fixed top-[-15%] left-[-10%] w-[500px] h-[500px] bg-purpleCore/20 rounded-full blur-[140px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-15%] right-[-10%] w-[550px] h-[550px] bg-fuchsiaGlow/15 rounded-full blur-[150px] pointer-events-none z-0"></div>
+
+    <!-- Закрепленный минималистичный хедер -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-lavender/10 bg-void/70 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Логотип -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purpleCore to-fuchsiaGlow p-[1px] shadow-lg shadow-purpleCore/30 group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-void rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-lavender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                </div>
+                <span class="font-mono font-bold text-lg tracking-wider text-white">
+                    AETHER <span class="text-amethyst">//</span> AI
+                </span>
+            </a>
+
+            <!-- Навигация (Десктоп) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-lavender transition-colors">Архитектура</a>
+                <a href="#sandbox" class="hover:text-lavender transition-colors">Терминал ядра</a>
+                <a href="#pricing" class="hover:text-lavender transition-colors">Тарифы</a>
+                <a href="#access" class="hover:text-lavender transition-colors">Ранний доступ</a>
+            </nav>
+
+            <!-- Кнопка запуска и мобильное меню -->
+            <div class="flex items-center gap-3">
+                <a href="#sandbox" class="btn-neon px-5 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2">
+                    <span>Запустить</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </a>
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white" aria-label="Меню">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобильное выпадающее меню -->
+        <div id="mobile-menu" class="hidden md:hidden bg-void/95 backdrop-blur-2xl border-b border-lavender/15 px-6 py-5 space-y-4">
+            <a href="#features" class="block text-base font-medium text-slate-300 hover:text-lavender">Архитектура</a>
+            <a href="#sandbox" class="block text-base font-medium text-slate-300 hover:text-lavender">Терминал ядра</a>
+            <a href="#pricing" class="block text-base font-medium text-slate-300 hover:text-lavender">Тарифы</a>
+            <a href="#access" class="block text-base font-medium text-slate-300 hover:text-lavender">Ранний доступ</a>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="relative z-10">
+
+        <!-- HERO-БЛОК -->
+        <section class="pt-36 pb-20 md:pt-48 md:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+            <!-- Бейдж статуса -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass-card mb-8 animate-float">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-fuchsiaGlow opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amethyst"></span>
+                </span>
+                <span class="font-mono text-xs sm:text-sm text-lavender tracking-wide">
+                    v2.4 • Нейросетевое ядро нового поколения
+                </span>
+            </div>
+
+            <!-- Главный заголовок -->
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] max-w-5xl mx-auto mb-6">
+                <span class="text-white">Интеллектуальная</span><br>
+                <span class="text-gradient">инфраструктура будущего</span>
+            </h1>
+
+            <!-- Описание -->
+            <p class="text-base sm:text-xl text-slate-300/90 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
+                Развертывайте распределенные нейронные кластеры за считанные секунды. Сверхнизкая задержка, сквозное квантовое шифрование и автономное масштабирование под любую нагрузку.
+            </p>
+
+            <!-- Кнопки действия (CTA) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="#access" class="w-full sm:w-auto btn-neon px-8 py-4 rounded-2xl text-base font-semibold text-white flex items-center justify-center gap-2.5">
+                    <span>Получить доступ к API</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </a>
+                <a href="#sandbox" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card text-base font-semibold text-slate-200 hover:text-white flex items-center justify-center gap-2.5">
+                    <svg class="w-5 h-5 text-amethyst" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Интерактивное демо</span>
+                </a>
+            </div>
+
+            <!-- Ключевые показатели (Мини-дашборд) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="glass-card tilt-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">1.8 <span class="text-amethyst text-lg">мс</span></div>
+                    <div class="text-xs sm:text-sm text-slate-400">Средний пинг ядра</div>
+                </div>
+                <div class="glass-card tilt-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">99.99<span class="text-fuchsiaGlow text-lg">%</span></div>
+                    <div class="text-xs sm:text-sm text-slate-400">Гарантия Uptime SLA</div>
+                </div>
+                <div class="glass-card tilt-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">120<span class="text-lavender text-lg">K+</span></div>
+                    <div class="text-xs sm:text-sm text-slate-400">Запросов в секунду</div>
+                </div>
+                <div class="glass-card tilt-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">AES<span class="text-amethyst text-lg">-512</span></div>
+                    <div class="text-xs sm:text-sm text-slate-400">Квантовая защита</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ: ПРЕИМУЩЕСТВА И ТЕХНОЛОГИЧЕСКИЙ СТЕК -->
+        <section id="features" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="font-mono text-xs uppercase tracking-widest text-amethyst bg-purpleCore/15 border border-purpleCore/30 px-3.5 py-1.5 rounded-full">
+                    Технологический стек
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-bold text-white mt-5 mb-4">
+                    Создано для экстремальных нагрузок
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Каждая подсистема AETHER спроектирована с нуля для максимальной пропускной способности и безопасности данных.
+                </p>
+            </div>
+
+            <!-- Сетка из 4 карточек с 3D tilt и подсветкой -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Карточка 1 -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-purpleCore/20 border border-amethyst/30 flex items-center justify-center text-lavender mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Квантовая скорость</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Маршрутизация тензорных вычислений на периферийных узлах сокращает задержку инференса до 1.8 мс по всему миру.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-lavender">
+                        <span>EDGE-COMPUTE</span>
+                        <span>01</span>
+                    </div>
+                </div>
+
+                <!-- Карточка 2 -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-fuchsiaGlow/20 border border-fuchsiaGlow/30 flex items-center justify-center text-fuchsiaGlow mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Сквозное шифрование</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Изолированные анклавы Zero-Knowledge гарантируют, что ваши промпты и веса моделей никогда не покидают защищенный контур.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-fuchsiaGlow">
+                        <span>ZERO-TRUST</span>
+                        <span>02</span>
+                    </div>
+                </div>
+
+                <!-- Карточка 3 -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-amethyst/20 border border-lavender/30 flex items-center justify-center text-lavender mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">API за 5 минут</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Полная совместимость с популярными SDK. Замените всего одну строку эндпоинта и получите прирост скорости в 4.5 раза.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-lavender">
+                        <span>REST & GRPC</span>
+                        <span>03</span>
+                    </div>
+                </div>
+
+                <!-- Карточка 4 -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-purpleCore/20 border border-amethyst/30 flex items-center justify-center text-amethyst mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Авто-масштабирование</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Предиктивный балансировщик мгновенно выделяет GPU-кластеры при пиках трафика и освобождает ресурсы в режиме простоя.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-amethyst">
+                        <span>ELASTIC GPU</span>
+                        <span>04</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ИНТЕРАКТИВНЫЙ БЛОК-ПЕСОЧНИЦА / ТЕРМИНАЛ ЯДРА -->
+        <section id="sandbox" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 border border-amethyst/25 shadow-2xl shadow-purpleCore/15">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2 text-fuchsiaGlow font-mono text-xs uppercase tracking-wider mb-2">
+                            <span class="w-2 h-2 rounded-full bg-fuchsiaGlow animate-ping"></span>
+                            <span>Live Telemetry // Песочница</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-white">Симулятор нейронного ядра</h2>
+                    </div>
+
+                    <!-- Переключатель режимов работы ядра -->
+                    <div class="inline-flex flex-wrap gap-2 p-1.5 rounded-2xl bg-void/80 border border-white/10">
+                        <button data-mode="balanced" class="mode-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-purpleCore text-white shadow-lg shadow-purpleCore/40">
+                            Баланс (v2.4)
+                        </button>
+                        <button data-mode="turbo" class="mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+                            Турбо-инференс
+                        </button>
+                        <button data-mode="quantum" class="mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+                            Квантовый щит
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Левая колонка: Живые метрики и импульс -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                        <div class="p-5 rounded-2xl bg-void/60 border border-lavender/10">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-mono text-slate-400">ЗАДЕРЖКА ОТКЛИКА</span>
+                                <span id="metric-latency" class="text-lg font-mono font-bold text-lavender">1.8 ms</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div id="bar-latency" class="h-full bg-gradient-to-r from-purpleCore to-lavender rounded-full transition-all duration-500" style="width: 24%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-void/60 border border-lavender/10">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-mono text-slate-400">ПРОПУСКНАЯ СПОСОБНОСТЬ</span>
+                                <span id="metric-throughput" class="text-lg font-mono font-bold text-fuchsiaGlow">142,800 req/s</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div id="bar-throughput" class="h-full bg-gradient-to-r from-amethyst to-fuchsiaGlow rounded-full transition-all duration-500" style="width: 72%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-void/60 border border-lavender/10">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-mono text-slate-400">ЭНЕРГОЭФФЕКТИВНОСТЬ GPU</span>
+                                <span id="metric-efficiency" class="text-lg font-mono font-bold text-emerald-400">96.4%</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div id="bar-efficiency" class="h-full bg-gradient-to-r from-purpleCore to-emerald-400 rounded-full transition-all duration-500" style="width: 96%;"></div>
+                            </div>
+                        </div>
+
+                        <button id="ping-pulse-btn" class="w-full py-3.5 px-5 rounded-2xl bg-white/5 hover:bg-purpleCore/25 border border-lavender/25 text-sm font-mono text-lavender flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <svg class="w-4 h-4 text-fuchsiaGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span>Отправить тестовый импульс в сеть</span>
+                        </button>
+                    </div>
+
+                    <!-- Правая колонка: Интерактивный терминал -->
+                    <div class="lg:col-span-7 rounded-2xl bg-[#05030B] border border-lavender/15 p-5 font-mono text-xs sm:text-sm flex flex-col justify-between min-h-[300px]">
+                        <div>
+                            <!-- Шапка окна терминала -->
+                            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-fuchsiaGlow/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amethyst/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-purpleCore/80"></span>
+                                    <span class="ml-2 text-xs text-slate-500">aether-node-eu-01.core</span>
+                                </div>
+                                <span id="terminal-status-badge" class="text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                    ONLINE
+                                </span>
+                            </div>
+
+                            <!-- Вывод логов -->
+                            <div id="terminal-output" class="space-y-2.5 text-slate-300 max-h-[210px] overflow-y-auto pr-1">
+                                <div class="text-slate-500">[10:38:01] Инициализация нейросетевого ядра AETHER v2.4...</div>
+                                <div class="text-lavender">[10:38:02] Подключено 64 тензорных узла (фрагментация: 0.02%)</div>
+                                <div class="text-slate-300">[10:38:03] Режим <span class="text-amethyst font-semibold">BALANCED</span> активирован. Ожидание запросов.</div>
+                            </div>
+                        </div>
+
+                        <!-- Строка ввода команды -->
+                        <form id="terminal-form" class="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
+                            <span class="text-fuchsiaGlow font-bold">&gt;</span>
+                            <input 
+                                id="terminal-input" 
+                                type="text" 
+                                placeholder="Введите команду (например: status, benchmark, deploy)..." 
+                                class="w-full bg-transparent text-white placeholder-slate-600 focus:outline-none text-xs sm:text-sm"
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="px-3 py-1 rounded-lg bg-purpleCore/30 hover:bg-purpleCore/50 text-lavender text-xs transition-colors">
+                                Run
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ ТАРИФОВ -->
+        <section id="pricing" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="font-mono text-xs uppercase tracking-widest text-fuchsiaGlow bg-fuchsiaGlow/10 border border-fuchsiaGlow/25 px-3.5 py-1.5 rounded-full">
+                    Прозрачное масштабирование
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-bold text-white mt-5 mb-4">
+                    Выберите мощность вашего ядра
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg mb-8">
+                    Начните бесплатно и масштабируйте вычислительные ресурсы по мере роста вашего продукта.
+                </p>
+
+                <!-- Переключатель Месяц / Год -->
+                <div class="inline-flex items-center gap-3 p-1.5 rounded-2xl glass-card">
+                    <button id="bill-monthly" class="px-5 py-2 rounded-xl text-sm font-semibold bg-purpleCore text-white shadow-md transition-all">
+                        Месяц
+                    </button>
+                    <button id="bill-yearly" class="px-5 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+                        <span>Год</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-fuchsiaGlow/20 text-fuchsiaGlow">-25%</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки тарифов -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                <!-- Тариф Start -->
+                <div class="glass-card tilt-card rounded-3xl p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Start</h3>
+                            <span class="font-mono text-xs text-slate-400 px-2.5 py-1 rounded-lg bg-white/5">ДЛЯ MVP</span>
+                        </div>
+                        <p class="text-slate-400 text-sm mb-6">Идеально для прототипирования, пет-проектов и первых интеграций.</p>
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-white price-val" data-monthly="0 ₽" data-yearly="0 ₽">0 ₽</span>
+                            <span class="text-slate-400 text-sm">/ навсегда</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>До 100 000 API-запросов в месяц</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Общий пул нейронных кластеров</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Базовая аналитика и логирование</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#access" class="w-full py-3.5 px-6 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-center text-sm font-semibold text-white transition-all">
+                        Начать бесплатно
+                    </a>
+                </div>
+
+                <!-- Тариф Pro (Акцентный фиолетовый) -->
+                <div class="glass-card tilt-card rounded-3xl p-8 flex flex-col justify-between relative border-2 border-amethyst/60 shadow-2xl shadow-purpleCore/30 lg:-translate-y-3">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-purpleCore to-fuchsiaGlow text-xs font-bold tracking-wider uppercase text-white shadow-lg">
+                        Выбор разработчиков
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Pro Core</h3>
+                            <span class="font-mono text-xs text-lavender px-2.5 py-1 rounded-lg bg-purpleCore/30 border border-amethyst/30">ПОПУЛЯРНЫЙ</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-6">Высокоскоростные выделенные узлы для растущих AI-продуктов.</p>
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-white price-val" data-monthly="4 900 ₽" data-yearly="3 690 ₽">4 900 ₽</span>
+                            <span class="text-slate-400 text-sm">/ мес</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-200 mb-8">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-fuchsiaGlow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>До 5 000 000 запросов в месяц</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-fuchsiaGlow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Приоритетный инференс (&lt; 2 мс)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-fuchsiaGlow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Сквозное шифрование AES-512</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-fuchsiaGlow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Автоматическое GPU-масштабирование</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#access" class="w-full btn-neon py-4 px-6 rounded-2xl text-center text-sm font-semibold text-white">
+                        Подключить Pro Core
+                    </a>
+                </div>
+
+                <!-- Тариф Enterprise -->
+                <div class="glass-card tilt-card rounded-3xl p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Enterprise</h3>
+                            <span class="font-mono text-xs text-slate-400 px-2.5 py-1 rounded-lg bg-white/5">CUSTOM</span>
+                        </div>
+                        <p class="text-slate-400 text-sm mb-6">Персональные кластеры H100/B200 и развертывание в вашем контуре.</p>
+                        <div class="mb-6">
+                            <span class="text-3xl font-extrabold text-white price-val" data-monthly="По запросу" data-yearly="По запросу">По запросу</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Безлимитный поток запросов</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>On-Premise или частное облако VPC</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amethyst shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Выделенный ML-архитектор 24/7</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#access" class="w-full py-3.5 px-6 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-center text-sm font-semibold text-white transition-all">
+                        Связаться с инженерами
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ РАННЕГО ДОСТУПА -->
+        <section id="access" class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-fuchsiaGlow/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-purpleCore/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4 relative z-10">
+                    Готовы ускорить ваш AI-продукт?
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg max-w-xl mx-auto mb-8 relative z-10">
+                    Оставьте рабочий email, чтобы получить персональный API-ключ и 10 000 ₽ на вычислительные мощности при старте.
+                </p>
+
+                <!-- Форма с мгновенным интерактивным откликом -->
+                <form id="early-access-form" class="max-w-lg mx-auto relative z-10">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input 
+                            id="access-email"
+                            type="email" 
+                            required
+                            placeholder="founder@company.io" 
+                            class="w-full px-5 py-4 rounded-2xl bg-void/80 border border-lavender/25 text-white placeholder-slate-500 focus:outline-none focus:border-amethyst transition-colors"
+                        >
+                        <button type="submit" class="btn-neon px-7 py-4 rounded-2xl font-semibold text-white whitespace-nowrap">
+                            Получить ключ
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Блок интерактивного отклика после отправки -->
+                <div id="access-success" class="hidden mt-6 max-w-lg mx-auto p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-left relative z-10">
+                    <div class="flex items-center gap-3 text-emerald-400 font-semibold text-sm mb-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Доступ успешно активирован!</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-3">Ваш тестовый токен ядра сгенерирован и отправлен на указанный адрес:</p>
+                    <div class="flex items-center justify-between bg-void/90 px-3.5 py-2.5 rounded-xl border border-white/10 font-mono text-xs text-lavender">
+                        <span id="generated-api-key">aether_live_98f4c2a1e7b09d44</span>
+                        <button id="copy-key-btn" type="button" class="text-fuchsiaGlow hover:underline ml-3">Копировать</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МИНИМАЛИСТИЧНЫЙ ФУТЕР -->
+    <footer class="relative z-10 border-t border-lavender/10 bg-void/80 backdrop-blur-lg mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amethyst"></span>
+                <span class="font-mono font-bold text-sm text-white">AETHER // AI</span>
+                <span class="text-xs text-slate-500 ml-2">© 2026 Все права защищены</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#features" class="hover:text-lavender transition-colors">Документация</a>
+                <a href="#sandbox" class="hover:text-lavender transition-colors">Статус узлов</a>
+                <a href="#pricing" class="hover:text-lavender transition-colors">Безопасность</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ИНТЕРАКТИВНЫЕ СКРИПТЫ: CANVAS НЕЙРОСЕТЬ, TILT-КАРТОЧКИ, ТЕРМИНАЛ И UI -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* =====================================================================
+               1. ИНТЕРАКТИВНЫЙ HTML5 CANVAS: НЕЙРОННАЯ СЕТЬ / СОЗВЕЗДИЕ ЧАСТИЦ
+               ===================================================================== */
+            const canvas = document.getElementById('neural-canvas');
+            const ctx = canvas.getContext('2d');
+            const cursorGlow = document.getElementById('cursor-glow');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            // Координаты курсора мыши / касания
+            const mouse = {
+                x: null,
+                y: null,
+                radius: 190 // Радиус взаимодействия частиц с курсором
+            };
+
+            // Импульсные волны при клике или нажатии кнопки "Импульс"
+            let pulseWaves = [];
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+
+                // Плавное перемещение радиального неонового свечения за курсором
+                if (cursorGlow) {
+                    cursorGlow.style.left = `${e.clientX}px`;
+                    cursorGlow.style.top = `${e.clientY}px`;
+                }
+            });
+
+            window.addEventListener('mouseout', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            // Поддержка сенсорных экранов
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouse.x = e.touches[0].clientX;
+                    mouse.y = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            // Создание импульсной волны по клику на пустое пространство
+            window.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
+                    triggerNetworkPulse(e.clientX, e.clientY);
+                }
+            });
+
+            function triggerNetworkPulse(x, y) {
+                pulseWaves.push({
+                    x: x,
+                    y: y,
+                    radius: 10,
+                    maxRadius: Math.max(width, height) * 0.55,
+                    alpha: 0.7
+                });
+            }
+
+            // Палитра частиц (лавандовый, электрик-аметист, фуксия)
+            const particleColors = [
+                'rgba(192, 132, 252, 0.85)', // #C084FC
+                'rgba(168, 85, 247, 0.85)',  // #A855F7
+                'rgba(236, 72, 153, 0.8)',   // #EC4899
+                'rgba(124, 58, 237, 0.9)'    // #7C3AED
+            ];
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 0.65;
+                    this.vy = (Math.random() - 0.5) * 0.65;
+                    this.baseRadius = Math.random() * 2.1 + 1.1;
+                    this.radius = this.baseRadius;
+                    this.color = particleColors[Math.floor(Math.random() * particleColors.length)];
+                }
+
+                update() {
+                    // Базовый дрейф
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    // Мягкий отскок от границ экрана
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                    // Реакция на курсор мыши (притяжение и увеличение)
+                    if (mouse.x !== null && mouse.y !== null) {
+                        const dx = mouse.x - this.x;
+                        const dy = mouse.y - this.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < mouse.radius) {
+                            const force = (mouse.radius - dist) / mouse.radius;
+                            // Легкое притяжение к орбите курсора
+                            if (dist > 45) {
+                                this.x += dx * force * 0.025;
+                                this.y += dy * force * 0.025;
+                            } else {
+                                // Мягкое отталкивание в самом центре, чтобы не слипались в одну точку
+                                this.x -= dx * force * 0.04;
+                                this.y -= dy * force * 0.04;
+                            }
+                            this.radius = this.baseRadius + force * 2.2;
+                        } else {
+                            this.radius += (this.baseRadius - this.radius) * 0.1;
+                        }
+                    } else {
+                        this.radius += (this.baseRadius - this.radius) * 0.1;
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+            }
+
+            let particles = [];
+            function initParticles() {
+                particles = [];
+                // Адаптивное количество частиц в зависимости от площади экрана
+                const count = Math.min(Math.floor((width * height) / 14500), 115);
+                for (let i = 0; i < count; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            initParticles();
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                initParticles();
+            });
+
+            // Основной цикл анимации Canvas
+            function animateCanvas() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Отрисовка импульсных волн
+                for (let w = pulseWaves.length - 1; w >= 0; w--) {
+                    const wave = pulseWaves[w];
+                    wave.radius += 7;
+                    wave.alpha *= 0.96;
+
+                    ctx.beginPath();
+                    ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(236, 72, 153, ${wave.alpha})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    if (wave.alpha < 0.02 || wave.radius > wave.maxRadius) {
+                        pulseWaves.splice(w, 1);
+                    }
+                }
+
+                // Обновление и соединение частиц
+                const maxConnectDist = 145;
+                for (let i = 0; i < particles.length; i++) {
+                    const p1 = particles[i];
+                    p1.update();
+                    p1.draw();
+
+                    // Соединение с курсором мыши неоновыми нитями
+                    if (mouse.x !== null && mouse.y !== null) {
+                        const dxMouse = p1.x - mouse.x;
+                        const dyMouse = p1.y - mouse.y;
+                        const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+
+                        if (distMouse < mouse.radius) {
+                            const alpha = (1 - distMouse / mouse.radius) * 0.55;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = `rgba(236, 72, 153, ${alpha})`;
+                            ctx.lineWidth = 1.1;
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Соединение соседних частиц между собой
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < maxConnectDist) {
+                            const opacity = (1 - dist / maxConnectDist) * 0.28;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(168, 85, 247, ${opacity})`;
+                            ctx.lineWidth = 0.85;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animateCanvas);
+            }
+
+            animateCanvas();
+
+
+            /* =====================================================================
+               2. GLASSMORPHISM: ПОДСВЕТКА ГРАНИЦ И 3D-TILT ПРИ НАВЕДЕНИИ КУРСОРА
+               ===================================================================== */
+            const glassCards = document.querySelectorAll('.glass-card');
+
+            glassCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    // Передача координат для градиентной подсветки рамки
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+
+                    // Легкий 3D наклон для карточек с классом tilt-card
+                    if (card.classList.contains('tilt-card')) {
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        const rotateX = ((y - centerY) / centerY) * -4.5;
+                        const rotateY = ((x - centerX) / centerX) * 4.5;
+                        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    if (card.classList.contains('tilt-card')) {
+                        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                    }
+                });
+            });
+
+
+            /* =====================================================================
+               3. ИНТЕРАКТИВНЫЙ ТЕРМИНАЛ И СИМУЛЯТОР РЕЖИМОВ ЯДРА
+               ===================================================================== */
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const metricLatency = document.getElementById('metric-latency');
+            const barLatency = document.getElementById('bar-latency');
+            const metricThroughput = document.getElementById('metric-throughput');
+            const barThroughput = document.getElementById('bar-throughput');
+            const metricEfficiency = document.getElementById('metric-efficiency');
+            const barEfficiency = document.getElementById('bar-efficiency');
+            const terminalOutput = document.getElementById('terminal-output');
+            const terminalForm = document.getElementById('terminal-form');
+            const terminalInput = document.getElementById('terminal-input');
+            const pingPulseBtn = document.getElementById('ping-pulse-btn');
+
+            const modeConfigs = {
+                balanced: {
+                    latency: '1.8 ms',
+                    latencyPct: '24%',
+                    throughput: '142,800 req/s',
+                    throughputPct: '72%',
+                    efficiency: '96.4%',
+                    efficiencyPct: '96%',
+                    log: 'Переключение в режим BALANCED. Оптимальный баланс задержки и энергопотребления.'
+                },
+                turbo: {
+                    latency: '0.6 ms',
+                    latencyPct: '10%',
+                    throughput: '310,500 req/s',
+                    throughputPct: '95%',
+                    efficiency: '88.1%',
+                    efficiencyPct: '88%',
+                    log: 'Активирован TURBO-ИНФЕРЕНС! Тензорные ядра разогнаны до пиковой частоты.'
+                },
+                quantum: {
+                    latency: '2.1 ms',
+                    latencyPct: '30%',
+                    throughput: '118,400 req/s',
+                    throughputPct: '64%',
+                    efficiency: '99.2%',
+                    efficiencyPct: '99%',
+                    log: 'Включен КВАНТОВЫЙ ЩИТ (AES-512 + Zero-Knowledge анклавы).'
+                }
+            };
+
+            function appendTerminalLog(text, colorClass = 'text-slate-300') {
+                const now = new Date();
+                const timeStr = now.toTimeString().split(' ')[0];
+                const line = document.createElement('div');
+                line.className = colorClass;
+                line.textContent = `[${timeStr}] ${text}`;
+                terminalOutput.appendChild(line);
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            }
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => {
+                        b.classList.remove('active', 'bg-purpleCore', 'text-white', 'shadow-lg', 'shadow-purpleCore/40');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('active', 'bg-purpleCore', 'text-white', 'shadow-lg', 'shadow-purpleCore/40');
+                    btn.classList.remove('text-slate-400');
+
+                    const cfg = modeConfigs[btn.dataset.mode];
+                    if (cfg) {
+                        metricLatency.textContent = cfg.latency;
+                        barLatency.style.width = cfg.latencyPct;
+                        metricThroughput.textContent = cfg.throughput;
+                        barThroughput.style.width = cfg.throughputPct;
+                        metricEfficiency.textContent = cfg.efficiency;
+                        barEfficiency.style.width = cfg.efficiencyPct;
+                        appendTerminalLog(cfg.log, 'text-lavender');
+                    }
+                });
+            });
+
+            pingPulseBtn.addEventListener('click', () => {
+                triggerNetworkPulse(width / 2, height / 2);
+                const ping = (Math.random() * 0.9 + 1.1).toFixed(2);
+                appendTerminalLog(`Импульс отправлен: все 64 узла ответили за ${ping} мс.`, 'text-fuchsiaGlow');
+            });
+
+            terminalForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const cmd = terminalInput.value.trim();
+                if (!cmd) return;
+
+                appendTerminalLog(`> ${cmd}`, 'text-white font-semibold');
+                terminalInput.value = '';
+
+                const lower = cmd.toLowerCase();
+                setTimeout(() => {
+                    if (lower === 'status') {
+                        appendTerminalLog('Статус: ONLINE | Активных кластеров: 64 | Потерь пакетов: 0.00%', 'text-emerald-400');
+                    } else if (lower === 'benchmark') {
+                        appendTerminalLog('Тест скорости: 148,920 токенов/сек на узел H200-Tensor.', 'text-lavender');
+                    } else if (lower === 'deploy') {
+                        appendTerminalLog('Контейнер aether-v2.4 успешно развернут в регионе EU-Central.', 'text-fuchsiaGlow');
+                    } else if (lower === 'clear') {
+                        terminalOutput.innerHTML = '';
+                    } else {
+                        appendTerminalLog(`Команда "${cmd}" обработана ядром (отклик: 1.4 мс). Доступны: status, benchmark, deploy, clear.`, 'text-slate-400');
+                    }
+                }, 180);
+            });
+
+
+            /* =====================================================================
+               4. ПЕРЕКЛЮЧАТЕЛЬ ТАРИФОВ (МЕСЯЦ / ГОД)
+               ===================================================================== */
+            const billMonthly = document.getElementById('bill-monthly');
+            const billYearly = document.getElementById('bill-yearly');
+            const priceVals = document.querySelectorAll('.price-val');
+
+            billMonthly.addEventListener('click', () => {
+                billMonthly.classList.add('bg-purpleCore', 'text-white', 'shadow-md');
+                billMonthly.classList.remove('text-slate-400');
+                billYearly.classList.remove('bg-purpleCore', 'text-white', 'shadow-md');
+                billYearly.classList.add('text-slate-400');
+
+                priceVals.forEach(el => {
+                    el.textContent = el.dataset.monthly;
+                });
+            });
+
+            billYearly.addEventListener('click', () => {
+                billYearly.classList.add('bg-purpleCore', 'text-white', 'shadow-md');
+                billYearly.classList.remove('text-slate-400');
+                billMonthly.classList.remove('bg-purpleCore', 'text-white', 'shadow-md');
+                billMonthly.classList.add('text-slate-400');
+
+                priceVals.forEach(el => {
+                    el.textContent = el.dataset.yearly;
+                });
+            });
+
+
+            /* =====================================================================
+               5. ФОРМА РАННЕГО ДОСТУПА И КОПИРОВАНИЕ КЛЮЧА
+               ===================================================================== */
+            const accessForm = document.getElementById('early-access-form');
+            const accessSuccess = document.getElementById('access-success');
+            const generatedApiKey = document.getElementById('generated-api-key');
+            const copyKeyBtn = document.getElementById('copy-key-btn');
+
+            accessForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Генерация случайного демонстрационного API-ключа
+                const randomHex = Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+                generatedApiKey.textContent = `aether_live_${randomHex}`;
+                accessSuccess.classList.remove('hidden');
+                triggerNetworkPulse(width / 2, height * 0.75);
+            });
+
+            copyKeyBtn.addEventListener('click', () => {
+                const tempInput = document.createElement('input');
+                tempInput.value = generatedApiKey.textContent;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                copyKeyBtn.textContent = 'Скопировано!';
+                setTimeout(() => {
+                    copyKeyBtn.textContent = 'Копировать';
+                }, 2000);
+            });
+
+
+            /* =====================================================================
+               6. МОБИЛЬНОЕ МЕНЮ
+               ===================================================================== */
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
